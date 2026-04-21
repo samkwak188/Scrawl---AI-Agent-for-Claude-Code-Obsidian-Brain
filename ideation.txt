@@ -1,0 +1,8 @@
+links to obsidian brain. - claude code
+chrome extension.
+auto detection. maybe local AI acting actively, that views what user sees, auto exclude the content on its own and turn into well strcuted md file for obsidian.
+
+send any reel or post from your main account to your ghost account. - n8n?
+
+how do i packet this workflow into single app?
+virtual env that has all - emulator, terminal, etc...

@@ -1,0 +1,138 @@
+# ──────────────────────────────────────────────────
+# SigNal — Example Configuration
+# ──────────────────────────────────────────────────
+# Copy this file to config.yaml and adjust as needed.
+
+inference:
+  provider: nvidia                                    # nvidia | google | openai | anthropic | ollama | compatible
+  model: nvidia/nemotron-3-nano-30b-a3b
+  analysis_model: nvidia/nemotron-3-super-120b-a12b
+  # base_url:                                         # Only for 'compatible' provider
+
+browser:
+  headless: false
+  use_real_profile: true
+  window_size:
+    width: 1280
+    height: 900
+
+vault:
+  path: ~/Desktop/SigNal-Analysis
+  auto_tag: true
+  auto_crosslink: true
+
+agent:
+  mode: safe                        # safe = read-only | engage = auto-comment/DM
+  max_posts_per_session: 20
+  rate_limit_seconds: 3
+  quality_threshold: 0.6
+
+extraction:
+  select_all_first: true
+  select_all_settle_seconds: 12
+  select_all_min_chars: 200
+  select_all_min_chunk_chars: 12
+  select_all_max_chars: 400000
+  try_google_doc_export: true
+  google_doc_export_first: true
+  google_doc_export_min_chars: 400
+  enrich_page_youtube: true
+  enrich_page_youtube_max: 5
+  notion_scroll_rounds: 12
+  notion_min_chars: 80
+
+website_research:
+  enabled: true
+  lead_capture_name: "Research Reader"
+  lead_capture_email: "reader@example.com"
+  max_pdf_followups: 5
+  max_total_chars: 500000
+  run_select_all_first: true
+  run_browser_agent: true
+  max_steps: 48
+  llm_timeout: 240
+  max_actions_per_step: 8
+  planning_exploration_limit: 12
+  loop_detection_window: 22
+
+instagram_ghost:
+  username: ""
+  password: ""
+  # always_engage: true
+  # default_keyword: "GUIDE"
+
+instagram_native:
+  enabled: false
+  hybrid_browser_engage: true
+  strategy: android_appium
+  use_emulator: true
+  avd_name: "Pixel_8_API_34"
+  android_sdk_root: "/path/to/Android/Sdk"
+  adb_path: ""
+  emulator_path: ""
+  appium_path: ""
+  appium_server_url: "http://127.0.0.1:4723"
+  appium_call_timeout_seconds: 1.5
+  package_name: "com.instagram.android"
+  app_activity: "com.instagram.mainactivity.InstagramMainActivity"
+  default_keyword: "GUIDE"
+  attempt_follow: true
+  attempt_comment: true
+  follow_before_comment: true
+  comment_stage_timeout_seconds: 20
+  comment_retry_limit: 2
+  dm_poll_interval_seconds: 5
+  reel_return_timeout_seconds: 8
+  dm_wait_interval_seconds: 30
+  dm_latest_turn_slop_px: 64
+  quick_reply_passes: 3
+  thread_scroll_rounds: 4
+  ui_settle_timeout_seconds: 8
+  thread_progression_rounds: 5
+  thread_progression_wait_seconds: 6
+  cta_tap_limit: 3
+  external_handoff_timeout_seconds: 18
+  prepare_external_link_stack: true
+  cta_system_browser_fallback: true
+  instagram_force_restart_after_cta_no_handoff: true
+  instagram_force_restart_after_cta_max: 1
+  instagram_restart_settle_seconds: 12
+  warm_system_browser_for_intents: false
+  follow_native_links: true
+  exit_native_after_clipboard_url: true
+  max_link_studies: 8
+  deep_native_link_study: true
+  post_open_wait_seconds: 8
+  boot_timeout_seconds: 240
+  emulator_launch_args: []
+
+repo_study:
+  enabled: true
+  max_files: 120
+  max_total_chars: 280000
+  max_file_chars: 20000
+  archive_timeout_seconds: 120
+  ripgrep_timeout_seconds: 45
+  python_ast_summary: true
+  code_review_graph: false
+  code_review_graph_timeout_seconds: 300
+  codeql_enabled: false
+  codeql_cli: codeql
+  codeql_timeout_seconds: 600
+  codeql_query_suite: ""
+
+youtube:
+  prefer_manual_transcript: true
+  transcript_languages:
+    - en
+    - en-US
+    - en-GB
+  max_transcript_chars: 12000
+
+agent_lightning:
+  telemetry: false
+
+targets:
+  instagram: []
+  urls: []
+  website_urls: []

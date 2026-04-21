@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SigNal — AI Knowledge Agent</title>
+  <meta name="description" content="AI-powered knowledge acquisition agent that extracts technical insights from social media into your Obsidian vault.">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app-layout">
+
+    <!-- ═══ Sidebar ═══ -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo">S</div>
+        <h1>SigNal</h1>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-item active" data-page="dashboard" id="nav-dashboard">
+          <span class="icon">📊</span><span>Dashboard</span>
+        </div>
+        <div class="nav-item" data-page="instagram" id="nav-instagram">
+          <span class="icon">📱</span><span>Instagram</span>
+        </div>
+        <div class="nav-item" data-page="extract" id="nav-extract">
+          <span class="icon">🔗</span><span>Extract</span>
+        </div>
+        <div class="nav-item" data-page="discover" id="nav-discover">
+          <span class="icon">🔍</span><span>Discover</span>
+        </div>
+        <div class="nav-item" data-page="session" id="nav-session">
+          <span class="icon">🚀</span><span>Session</span>
+        </div>
+        <div class="nav-item" data-page="providers" id="nav-providers">
+          <span class="icon">⚡</span><span>Providers</span>
+        </div>
+        <div class="nav-item" data-page="settings" id="nav-settings">
+          <span class="icon">⚙️</span><span>Settings</span>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="provider-dot" id="provider-status-dot"></div>
+        <span class="provider-label" id="provider-status-label">Loading...</span>
+      </div>
+    </aside>
+
+    <!-- ═══ Main Content ═══ -->
+    <main class="main-content">
+
+      <!-- ──── Dashboard ──── -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <h2>Dashboard</h2>
+          <p>Your knowledge acquisition overview</p>
+        </div>
+
+        <div class="stat-grid" id="stat-grid">
+          <div class="stat-card">
+            <div class="stat-icon">📄</div>
+            <div class="stat-value" id="stat-notes">—</div>
+            <div class="stat-label">Notes</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📂</div>
+            <div class="stat-value" id="stat-categories">—</div>
+            <div class="stat-label">Categories</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🗂️</div>
+            <div class="stat-value" id="stat-index">—</div>
+            <div class="stat-label">Index Entries</div>
+          </div>
+        </div>
+
+        <!-- Quick Extract -->
+        <div class="section">
+          <div class="section-title">⚡ Quick Extract</div>
+          <div class="card">
+            <div class="input-group">
+              <input type="url" id="quick-url" placeholder="Paste a non-Instagram URL — GitHub repo, blog post, paper, docs..." />
+              <button class="btn btn-primary" id="quick-extract-btn" onclick="quickExtract()">
+                Extract
+              </button>
+            </div>
+            <p style="font-size:0.82rem; color:var(--text-muted);">
+              Instagram now has its own native-app page so we can preserve the web workflow and add Android/Appium automation separately.
+            </p>
+          </div>
+        </div>
+
+        <!-- Recent Notes + Activity -->
+        <div class="grid-2">
+          <div class="section">
+            <div class="section-title">📝 Recent Notes</div>
+            <div class="note-list" id="recent-notes">
+              <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <p>No notes yet. Extract your first URL above!</p>
+              </div>
+            </div>
+          </div>
+          <div class="section">
+            <div class="section-title">🕐 Activity</div>
+            <div class="card">
+              <div class="activity-feed" id="activity-feed">
+                <div class="empty-state">
+                  <div class="empty-icon">⏳</div>
+                  <p>Activity will appear here during sessions.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ──── Instagram Native ──── -->
+      <div class="page" id="page-instagram">
+        <div class="page-header">
+          <h2>Instagram Native Automation</h2>
+          <p>Separate Android emulator + Appium pipeline for native-only DM cards, while the current web-based Instagram workflow stays untouched.</p>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 20px;">
+          <div class="card">
+            <div class="section-title">📦 Native Pipeline</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 12px;">
+              <span class="badge badge-cyan">Android Emulator</span>
+              <span class="badge badge-purple">Appium / UiAutomator2</span>
+              <span class="badge badge-green">Instagram Android App</span>
+            </div>
+            <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom: 12px;">
+              This path is dedicated to native-only DM experiences that do not render on desktop or mobile web. The original Playwright flow still exists and is not replaced.
+            </p>
+            <div class="input-group">
+              <input type="url" id="instagram-native-url" placeholder="https://www.instagram.com/reel/XXXXXXXXXXX/" />
+              <button class="btn btn-primary" id="instagram-native-btn" onclick="runInstagramNativeExtract()">
+                <span id="instagram-native-btn-text">Run Native Extract</span>
+                <span id="instagram-native-btn-spinner" class="spinner" style="display:none;"></span>
+              </button>
+            </div>
+            <p style="font-size:0.82rem; color:var(--text-muted);">
+              Expected setup: Android Studio emulator, Appium server, UiAutomator2 driver, and the Instagram Android app logged in with the ghost account.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="section-title">🧭 Stack Status</div>
+            <div id="instagram-native-status-summary" class="status-banner status-pending">
+              Loading native automation status...
+            </div>
+            <div class="stack-grid" id="instagram-native-stack-grid"></div>
+            <div style="margin-top: 14px;">
+              <button class="btn btn-secondary btn-sm" onclick="loadInstagramNativeStatus()">Refresh Status</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="section">
+            <div class="section-title">✅ Setup Checklist</div>
+            <div class="card">
+              <div class="checklist" id="instagram-native-checklist"></div>
+            </div>
+          </div>
+          <div class="section">
+            <div class="section-title">🔗 References</div>
+            <div class="card">
+              <div class="reference-list" id="instagram-native-references"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section" id="instagram-native-progress-section" style="display:none;">
+          <div class="section-title"><span class="spinner"></span> Native Run</div>
+          <div class="live-console" id="instagram-native-console"></div>
+        </div>
+
+        <div class="section" id="instagram-native-result-section" style="display:none;">
+          <div class="section-title">✅ Native Note Created</div>
+          <div class="card">
+            <div class="note-preview" id="instagram-native-result"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ──── Extract ──── -->
+      <div class="page" id="page-extract">
+        <div class="page-header">
+          <h2>Knowledge Sources</h2>
+          <p>Extract and analyze non-Instagram sources into structured Obsidian notes</p>
+        </div>
+
+        <div class="card" style="margin-bottom: 20px;">
+          <div class="input-group">
+            <input type="url" id="extract-url" placeholder="https://github.com/user/repo, blog post, docs, paper, or any non-Instagram URL..." />
+            <button class="btn btn-primary" id="extract-btn" onclick="runExtract()">
+              <span id="extract-btn-text">Extract</span>
+              <span id="extract-btn-spinner" class="spinner" style="display:none;"></span>
+            </button>
+          </div>
+          <p style="font-size:0.82rem; color:var(--text-muted);">
+            Supports: YouTube, GitHub repos, blog posts, landing pages, research papers, documentation, Linktree, and more. Instagram reels use the dedicated Instagram page.
+          </p>
+        </div>
+
+        <!-- Live progress -->
+        <div class="section" id="extract-progress-section" style="display:none;">
+          <div class="section-title"><span class="spinner"></span> Processing...</div>
+          <div class="live-console" id="extract-console"></div>
+        </div>
+
+        <!-- Result preview -->
+        <div class="section" id="extract-result-section" style="display:none;">
+          <div class="section-title">✅ Note Created</div>
+          <div class="card">
+            <div class="note-preview" id="extract-result"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ──── Discover ──── -->
+      <div class="page" id="page-discover">
+        <div class="page-header">
+          <h2>Discover Creators</h2>
+          <p>Browse Instagram creators and automatically find valuable tech content</p>
+        </div>
+
+        <div class="card" style="margin-bottom: 20px;">
+          <label>Instagram Handles</label>
+          <div class="input-group">
+            <input type="text" id="discover-creators" placeholder="@techcreator1, @aicreator2, @devtools_guy" />
+            <button class="btn btn-primary" id="discover-btn" onclick="runDiscover()">
+              <span id="discover-btn-text">Discover</span>
+              <span id="discover-btn-spinner" class="spinner" style="display:none;"></span>
+            </button>
+          </div>
+          <p style="font-size:0.82rem; color:var(--text-muted);">
+            The agent will browse each profile, identify posts with hidden tech content, follow links, and extract knowledge.
+          </p>
+        </div>
+
+        <!-- Live progress -->
+        <div class="section" id="discover-progress-section" style="display:none;">
+          <div class="section-title"><span class="spinner"></span> Discovering...</div>
+          <div class="live-console" id="discover-console"></div>
+        </div>
+
+        <!-- Result -->
+        <div class="section" id="discover-result-section" style="display:none;">
+          <div class="section-title" id="discover-result-title">Discovery Complete</div>
+          <div class="note-list" id="discover-results"></div>
+        </div>
+      </div>
+
+      <!-- ──── Session ──── -->
+      <div class="page" id="page-session">
+        <div class="page-header">
+          <h2>Research Session</h2>
+          <p>Run a full research session with creators and URLs</p>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 20px;">
+          <div class="card">
+            <label>Instagram Creators <span style="color:var(--text-muted)">(optional)</span></label>
+            <input type="text" id="session-creators" placeholder="@creator1, @creator2" style="margin-bottom: 12px;" />
+            <label>URLs <span style="color:var(--text-muted)">(optional)</span></label>
+            <textarea id="session-urls" placeholder="https://github.com/user/repo&#10;https://some-tool.dev&#10;(one per line)"></textarea>
+          </div>
+          <div class="card">
+            <label>Session Info</label>
+            <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:12px;">
+              A session processes all targets through the full NemoClaw pipeline: Discover → Extract → Analyze → Dedup → Export.
+            </p>
+            <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:16px;">
+              Targets from <code style="background:rgba(255,255,255,0.06); padding:2px 6px; border-radius:4px; font-family:'JetBrains Mono',monospace; font-size:0.82rem;">config.yaml</code> are merged with anything you enter here.
+            </p>
+            <button class="btn btn-primary" id="session-btn" onclick="runSession()" style="width:100%;">
+              <span id="session-btn-text">🚀 Start Session</span>
+              <span id="session-btn-spinner" class="spinner" style="display:none;"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live progress -->
+        <div class="section" id="session-progress-section" style="display:none;">
+          <div class="section-title"><span class="spinner"></span> Session Running...</div>
+          <div class="live-console" id="session-console"></div>
+        </div>
+
+        <!-- Result -->
+        <div class="section" id="session-result-section" style="display:none;">
+          <div class="section-title" id="session-result-title">Session Complete</div>
+          <div id="session-results"></div>
+        </div>
+      </div>
+
+      <!-- ──── Providers ──── -->
+      <div class="page" id="page-providers">
+        <div class="page-header">
+          <h2>Inference Providers</h2>
+          <p>NemoClaw-style LLM routing — one API key powers everything</p>
+        </div>
+        <div class="provider-grid" id="provider-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- ──── Settings ──── -->
+      <div class="page" id="page-settings">
+        <div class="page-header">
+          <h2>Settings</h2>
+          <p>Configure the NemoClaw engine and pipeline behavior</p>
+        </div>
+
+        <div class="settings-grid">
+          <div class="card settings-card">
+            <div class="section-title">🧠 Inference</div>
+            <div class="setting-row">
+              <label>Provider</label>
+              <select id="setting-provider">
+                <option value="nvidia">NVIDIA Endpoints</option>
+                <option value="google">Google Gemini</option>
+                <option value="openai">OpenAI</option>
+                <option value="anthropic">Anthropic Claude</option>
+                <option value="ollama">Ollama (Local)</option>
+                <option value="compatible">OpenAI-Compatible</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label>Model</label>
+              <input type="text" id="setting-model" placeholder="e.g. nvidia/nemotron-3-super-120b-a12b" />
+            </div>
+          </div>
+
+          <div class="card settings-card">
+            <div class="section-title">🎯 Quality</div>
+            <div class="setting-row">
+              <label>Quality Threshold: <span id="threshold-value">0.6</span></label>
+              <input type="range" id="setting-threshold" min="0" max="1" step="0.05" value="0.6"
+                     oninput="document.getElementById('threshold-value').textContent = this.value" />
+              <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted);">
+                <span>Save everything</span><span>Very selective</span>
+              </div>
+            </div>
+            <div class="setting-row">
+              <label>Rate Limit (seconds)</label>
+              <input type="number" id="setting-rate-limit" value="3" min="1" max="30" />
+            </div>
+          </div>
+
+          <div class="card settings-card">
+            <div class="section-title">📁 Vault</div>
+            <div class="setting-row">
+              <label>Vault Path</label>
+              <input type="text" id="setting-vault-path" placeholder="~/SigNal-Vault" />
+            </div>
+            <div class="setting-row">
+              <label>Agent Mode</label>
+              <select id="setting-mode">
+                <option value="safe">Safe (read-only browsing)</option>
+                <option value="engage">Engage (auto-comment/DM)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card settings-card">
+            <div class="section-title">📱 Instagram Native</div>
+            <div class="setting-row">
+              <label>Enable Native Pipeline</label>
+              <select id="setting-instagram-native-enabled">
+                <option value="true">Enabled</option>
+                <option value="false">Disabled</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label>AVD Name</label>
+              <input type="text" id="setting-instagram-native-avd-name" placeholder="Pixel_8_API_34" />
+            </div>
+            <div class="setting-row">
+              <label>Appium Server URL</label>
+              <input type="text" id="setting-instagram-native-appium-server-url" placeholder="http://127.0.0.1:4723" />
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 20px;">
+          <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+          <button class="btn btn-secondary" onclick="loadSettings()" style="margin-left:8px;">Reset</button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
